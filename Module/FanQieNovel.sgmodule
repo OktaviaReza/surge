@@ -1,0 +1,344 @@
+#!name=番茄小说 · 保守去广告
+#!desc=仅拦截已确认的广告专用主机，显式保护阅读/书架/登录/同步/听书；不解密业务响应、不改写响应体、不触碰会员与账号权益。
+
+# ============================================================================
+#  Fanqie Novel / 番茄小说 —— Surge 保守去广告模块
+#  适用：Surge iOS / macOS（模块不限平台；Mac 网关模式下对手机流量同样生效）
+#  基线：社区 2026-10 DNS 日志实测清单 + 穿山甲/广点通等公开广告 SDK 域名
+#  版本：v1.1  2026-12-04（对比 zqzess/FanQieNovel.sgmodule 后补充旧版仍有效的域名）
+# ----------------------------------------------------------------------------
+#  [工作原理]
+#  Surge 模块是主配置的补丁：本模块 [Rule] 中的每一行都会插到主配置规则
+#  列表的最顶部，优先级高于主配置的所有规则（含 RULE-SET / FINAL）。
+#  模块规则只使用内置策略 DIRECT / REJECT / REJECT-TINYGIF，不引用任何
+#  自定义策略或策略组，因此在任何主配置下启用都不会报 unknown policy。
+#
+#  [策略选择]
+#  REJECT          广告 API、竞价、计费、调度、曝光监测、视频广告。
+#                  HTTP 请求返回拒绝响应，非 HTTP 连接直接断开。
+#  REJECT-TINYGIF  广告图片 / 图片签名。HTTP 请求返回 1px GIF，让 App 拿到
+#                  一个「合法但空白」的图片，减少错误占位与重试。
+#  DIRECT          核心功能域名。不是拦截，而是显式放行并锁定，防止主配置
+#                  里其它较宽泛的去广告规则误伤。
+#  注意：Surge 在 30 秒内对同一主机触发 10 次 REJECT / REJECT-TINYGIF 时，
+#  会自动升级为 REJECT-DROP（静默丢弃）。若启用后 App 出现转圈或卡顿，
+#  通常是这个机制，删掉日志里高频命中的那几条规则即可。
+#
+#  [顺序陷阱 —— 修改本文件时务必保留]
+#  所有 REJECT 规则必须排在「第 6 组 核心域名兜底 DIRECT」之前。
+#  兜底组含 snssdk.com / byteimg.com / zijieapi.com / qznovelvod.com /
+#  toutiao.com 等宽泛后缀，若把它上移，会抢先放行本该拦截的广告子域。
+#  反向也成立：正因为兜底在最后，第 1~3 组中「挂在核心根域下的精确广告
+#  子域」才能被拦到，而同根域的其它核心接口仍全部放行。
+#
+#  [明确禁止的做法（均为真实误伤案例）]
+#  1. 不要写 DOMAIN-KEYWORD,ad / ads / sign / video / api 之类的宽泛规则。
+#  2. 不要整域拦 fqnovel.com、snssdk.com、byteimg.com、douyinpic.com、
+#     pstatp.com、zijieapi.com、qznovelvod.com、fqnovelvod.com：
+#     广告素材与正片、封面、业务接口共用这些根域，一刀切会白屏、连不上后端。
+#  3. api3/api5-normal*.fqnovel.com 是阅读、目录、章节、书架、登录、同步
+#     以及反作弊风控接口（含 sinfonlinea），不是广告域名。网上流传的
+#     「番茄广告域名列表」把整组 api*-normal* 当广告封，会直接让 App 功能异常。
+#  4. is.snssdk.com（风控 / 设备注册）与 i.snssdk.com（广告上报）只差一个字母。
+#  5. -reading-ad（广告视频）与 -reading-video（正片视频）不同；
+#     -ad-sign（广告图片签名）与 -novel-sign（正片签名 CDN）不同。
+#  6. 不要拦带 wxlogin / login / auth / im / sync 字样的域名：可能打断微信
+#     登录、消息或书架同步。本模块刻意未收录他人清单中的
+#     apd-pcdnwxlogin.teg.tencent-cloud.net、msync-im1-vip6-std.easemob.com。
+#
+#  [边界声明]
+#  本模块只做网络层域名拦截，不解密业务响应、不修改响应体、不伪造 VIP /
+#  会员 / 免广告权益、不触碰支付与账号接口。广告位可能保留空白占位，
+#  激励视频类「看广告换福利」任务通常无法完成，这是预期行为。
+#
+#  [验证方式]
+#  1. 先只启用第 1~4 组，用 Surge 日志 / Dashboard 观察命中的域名；
+#  2. 逐项验证：翻章阅读、目录与章节加载、书架增删、退出后重新登录、
+#     多端进度同步、听书、签到与金币、封面与插图显示；
+#  3. 任一异常按组回退，定位到具体 DOMAIN 后删除该行；
+#  4. 第 5 组含少量风险项默认注释；第 7 组与文件末尾的 URL Rewrite /
+#     MITM 块默认关闭，按需开启。
+#  5. 若主配置已对下列域名指定了代理策略，可整组注释掉第 6 组；
+#     第 1~4 组均为精确域名，不依赖兜底组也能安全工作。
+#
+#  [必须按 App 版本 / 抓包结果调整的部分]
+#  A. 第 1 组 ads{N}-normal-{线路}、tnc{N}-{线路}：N 与线路后缀（hl / lf /
+#     lq / aliec / alisc / bjlgy）随 App 版本、CDN 批次和接入线路变化。
+#     本文件只保留 2026-10 实测能解析的 11 条；新版本若出现 ads7、tnc1
+#     等新主机，按日志补进第 7 组。不要反过来把整个 zijieapi.com 封掉。
+#  B. 第 2 组 v{N}-reading-ad.qznovelvod.com：N 是 CDN 批次号，9 条为
+#     2026-10 实测存活项，历史上曾有 44 条、其中 35 条已 NXDOMAIN。
+#     新版本出现新编号时按抓包补；无视频广告的版本可整组注释。
+#  C. 第 3 组穿山甲轮换域：1~4、-b 随 SDK 版本增减，SDK 升级后可能出现
+#     新编号；日志里若出现新的 pangolin / pangle 主机再补。
+#  D. 第 4 组第三方 ADN：是否接入取决于 App 版本、渠道包与聚合配置。
+#     日志里从未出现的主机可以直接删掉，不必保留。
+#  E. 第 5 组广告上报 / 归因主机：多数已默认启用（旧版实测有效），但
+#     security-lq 等风控相关项仍默认注释；若影响签到、金币、风控校验，
+#     逐条注释掉即可。
+#  F. 第 7 组是空白模板；文件末尾的 URL Rewrite 正则只是占位示例，
+#     路径、主机名必须换成你自己抓包的结果，且受 MITM 与证书绑定限制。
+#  G. 建议每次 App 大版本升级后，重看一次 Surge 日志：广告域名轮换很快，
+#     静态清单会逐步失效，但只要坚持「只拦精确广告主机 + 兜底放行根域」，
+#     失效只会让广告回来，不会让阅读、书架、登录、同步坏掉。
+#
+#  [与 zqzess/FanQieNovel.sgmodule 的关系（重要）]
+#  该模块最后更新于 2024-03-06，注释标注适配 App 3.1 版。它的去章末广告
+#  能力主要来自 14 条 [URL Rewrite] 路径改写（get_ads / ad-app-package /
+#  web.business.image / toutiao.mp4 等）加上大范围 MITM 解密，域名侧则依赖
+#  DOMAIN-KEYWORD,zijieapi,REJECT 与 6 条硬编码 IP-CIDR。
+#  2026 年的番茄小说 7.x 已换成 ads{3,5}-normal-*.zijieapi.com 计费、
+#  tnc*-*.zijieapi.com 调度、p{N}-ad-sign.byteimg.com 签名、
+#  v{N}-reading-ad.qznovelvod.com 视频这套体系；素材路径、CDN 与证书校验
+#  全部改版，旧模块的路径改写整体失效，硬编码 IP 也早已漂移。
+#  ★ 不要同时启用本模块和旧模块：两者的 [Rule] 都插到主配置最顶部，
+#    旧模块的 DOMAIN-KEYWORD,zijieapi,REJECT 与本模块第 6 组的
+#    DOMAIN-SUFFIX,zijieapi.com,DIRECT 直接冲突，后插入者抢先命中，
+#    表现就是「广告拦不住」或「核心接口异常」。请只保留其中一个。
+#  本模块已从旧规则吸收：imapi3-normal-lf 显式放行、tnc3-alisc1/aliec2
+#  的 snssdk.com 后缀、pglstatp-toutiao.com 整域、i/mcs/i-lq 等上报域。
+#  刻意不采纳（现已被证实误伤或危险）：
+#    DOMAIN-KEYWORD,zijieapi,REJECT       zijieapi.com 现在承载核心 API
+#    is.snssdk.com,REJECT                 风控 / 设备注册，不是广告
+#    bytedance.com / byteorge / bytegoofy 整域  实测误伤
+#    *default.ixigua.com / novelapp.ixigua     ixigua.com 在白名单，DOMAIN 不支持 *
+#    msync-im1-*.easemob.com / apd-pcdnwxlogin.*  IM 消息与微信登录
+#    6 条硬编码 IP-CIDR                   CDN IP 已变，易误伤共享 IP
+#    [MITM] 的 *.pangolin-sdk-toutiao 等    证书绑定风险，且路径已改版
+#
+#  [关于 MITM：为什么默认整块关闭]
+#  MITM（HTTPS 解密）本身不拦截任何广告，它只是让 Surge 能看见 HTTPS
+#  请求的 URL 路径与内容，从而让 [URL Rewrite] / [Script] 生效。
+#  本模块的规则全部是域名级匹配，靠 SNI / Host 就能判断，在 TLS 握手前
+#  即可 REJECT，完全不需要解密 —— 所以开不开 MITM，对这套规则的效果
+#  没有任何影响。
+#  官方手册明确指出：使用证书绑定的 App 会拒绝 Surge 签发的证书，
+#  对这些主机开启解密会直接断开连接（日志会提示 certificate pinning）。
+#  因此不对 fqnovel.com / snssdk.com / fqnovelvod.com 等核心域开解密。
+#  另外模块不能设置 MITM 的 CA 证书（只能追加 hostname），CA 必须由
+#  Surge 的证书生成器生成并在系统里手动信任。启用步骤见文件末尾。
+#
+#  [能力边界：章节内 / 章末广告]
+#  域名级拦截对「章节正文里插入的广告卡片」效果有限，原因有三：
+#  1. 这类广告素材常与封面、正片共用 byteimg.com / pstatp.com /
+#     fqnovelvod.com 等 CDN，只能靠 URL 路径区分；整域拦会连封面一起废，
+#     所以第 6 组对这些根域是放行而不是拦截。
+#  2. 广告素材可能已缓存在 App 本地。域名规则只影响新请求，启用模块后
+#     应强制停止 App、清除缓存或重装一次，让旧缓存失效。
+#  3. 部分章末推荐位由 App 内的阅读设置开关控制，与网络请求无关。
+#  旧版 zqzess 模块当年正是靠 MITM + URL 路径改写去「章内末广告」，
+#  见文件末尾进阶块；那套路径已改版，需按自己抓包结果重写。
+#  官方侧：阅读设置里可关「章节末尾推荐」；「简单体验模式」能屏蔽
+#  广告模块，但会影响登录、评论与书架同步，与本模块的保护目标冲突，
+#  请自行权衡；会员 / 金币免广告是最稳妥的彻底方案。
+# ============================================================================
+
+
+[Rule]
+# ----------------------------------------------------------------------------
+# 第 0 组｜显式白名单：最容易被误伤的「长得像广告」的正片 / 风控主机
+# 作用：即便以后在本模块里加了宽泛规则，这几条也会先一步放行。
+# ----------------------------------------------------------------------------
+DOMAIN,is.snssdk.com,DIRECT
+DOMAIN,imapi3-normal-lf.zijieapi.com,DIRECT
+DOMAIN,api3-normal-sinfonlinea.fqnovel.com,DIRECT
+DOMAIN,api5-normal-sinfonlineb.fqnovel.com,DIRECT
+DOMAIN,p3-novel-sign.byteimg.com,DIRECT
+DOMAIN,p6-novel-sign.byteimg.com,DIRECT
+DOMAIN,p9-novel-sign.byteimg.com,DIRECT
+
+# ----------------------------------------------------------------------------
+# 第 1 组｜广告请求与广告位调度（精确主机，REJECT）
+# ads{N} = 广告服务接口，tnc = 广告位调度（决定这个位置放哪条广告）。
+# zijieapi.com / snssdk.com 下同时存在核心业务接口，所以只拦精确主机。
+# 来源：社区 2026-10 DNS 日志实测，仅保留当时能解析、且只在广告时刻出现
+#       的主机；同源清单里大量 NXDOMAIN 的展开项已剔除。
+# ----------------------------------------------------------------------------
+DOMAIN,ads3-normal-hl.zijieapi.com,REJECT
+DOMAIN,ads3-normal-lf.zijieapi.com,REJECT
+DOMAIN,ads3-normal-lq.zijieapi.com,REJECT
+DOMAIN,ads5-normal-hl.zijieapi.com,REJECT
+DOMAIN,ads5-normal-lf.zijieapi.com,REJECT
+DOMAIN,ads5-normal-lq.zijieapi.com,REJECT
+DOMAIN,tnc0-aliec2.zijieapi.com,REJECT
+DOMAIN,tnc0-alisc1.zijieapi.com,REJECT
+DOMAIN,tnc3-aliec2.zijieapi.com,REJECT
+DOMAIN,tnc3-alisc1.zijieapi.com,REJECT
+DOMAIN,tnc3-bjlgy.snssdk.com,REJECT
+DOMAIN,tnc3-alisc1.snssdk.com,REJECT
+DOMAIN,tnc3-aliec2.snssdk.com,REJECT
+DOMAIN,dig.bdurl.net,REJECT
+DOMAIN,praisewindow.ugsdk.cn,REJECT
+DOMAIN,api.iegadp.qq.com,REJECT
+
+# ----------------------------------------------------------------------------
+# 第 2 组｜广告素材：图片签名（REJECT-TINYGIF）与激励视频（REJECT）
+# -ad-sign / -reading-ad 是广告；-novel-sign / -reading-video 是正片，已放行。
+# 这批视频主机主要来自激励视频广告，若你的版本不出现视频广告可整组注释。
+# ----------------------------------------------------------------------------
+DOMAIN,p3-ad-sign.byteimg.com,REJECT-TINYGIF
+DOMAIN,p6-ad-sign.byteimg.com,REJECT-TINYGIF
+DOMAIN,p9-ad-sign.byteimg.com,REJECT-TINYGIF
+DOMAIN,v5-reading-ad.qznovelvod.com,REJECT
+DOMAIN,v6-reading-ad.qznovelvod.com,REJECT
+DOMAIN,v9-reading-ad.qznovelvod.com,REJECT
+DOMAIN,v11-reading-ad.qznovelvod.com,REJECT
+DOMAIN,v13-reading-ad.qznovelvod.com,REJECT
+DOMAIN,v26-reading-ad.qznovelvod.com,REJECT
+DOMAIN,v96-reading-ad.qznovelvod.com,REJECT
+DOMAIN,v5-bd-daily-reading-ad.qznovelvod.com,REJECT
+DOMAIN,v5-se-sjy-daily-reading-ad.qznovelvod.com,REJECT
+
+# ----------------------------------------------------------------------------
+# 第 3 组｜穿山甲 / Pangle 广告 SDK 及其轮换备用域（REJECT）
+# 备用域 1~4、-b 是 SDK 主域失败时依次重试的域名，漏掉就会出现「拦了还有广告」。
+# pangolin.snssdk.com 挂在字节核心根域下，必须用 DOMAIN 精确匹配。
+# ----------------------------------------------------------------------------
+DOMAIN,api-access.pangolin-sdk-toutiao.com,REJECT
+DOMAIN,api-access.pangolin-sdk-toutiao1.com,REJECT
+DOMAIN,pangolin-sdk-toutiao.com,REJECT
+DOMAIN,pangolin-sdk-toutiao-b.com,REJECT
+DOMAIN,pangolin-sdk-toutiao1.com,REJECT
+DOMAIN,pangolin-sdk-toutiao2.com,REJECT
+DOMAIN,pangolin-sdk-toutiao3.com,REJECT
+DOMAIN,pangolin-sdk-toutiao4.com,REJECT
+DOMAIN,pangolin-x.com,REJECT
+DOMAIN,pangolin.snssdk.com,REJECT
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+DOMAIN,ad.toutiao.com,REJECT
+DOMAIN-SUFFIX,pangle.io,REJECT
+
+# ----------------------------------------------------------------------------
+# 第 4 组｜第三方广告联盟（聚合 ADN 可能接入，均为广告专用域）
+# 这些域名不属于字节核心业务，误伤阅读/书架/登录的概率很低。
+# ----------------------------------------------------------------------------
+DOMAIN,sdk.e.qq.com,REJECT
+DOMAIN,mi.gdt.qq.com,REJECT
+DOMAIN,win.gdt.qq.com,REJECT
+DOMAIN,pgdt.gtimg.com,REJECT-TINYGIF
+DOMAIN,pos.baidu.com,REJECT
+DOMAIN,eclick.baidu.com,REJECT
+DOMAIN,mobads.baidu.com,REJECT
+DOMAIN,adservice.sigmob.com,REJECT
+DOMAIN,dos-track.domob.cn,REJECT
+DOMAIN-SUFFIX,domob.cn,REJECT
+
+# ----------------------------------------------------------------------------
+# 第 5 组｜广告上报 / 归因（默认启用；风险项仍注释）
+# 这些主机在 zqzess 旧模块中默认启用且当年有效，社区 2026-10 清单也把
+# i / mcs / i-lq / activity-ag / sf3 归为广告上报与归因，故一并启用。
+# 若启用后出现签到异常、金币不到账、风控校验失败，把对应行注释掉即可。
+# 位置必须留在第 6 组之前，否则会被兜底 DIRECT 抢先放行。
+# ----------------------------------------------------------------------------
+DOMAIN,i.snssdk.com,REJECT
+DOMAIN,mcs.snssdk.com,REJECT
+DOMAIN,i-lq.snssdk.com,REJECT
+DOMAIN,activity-ag.awemeughun.com,REJECT
+DOMAIN,sf3-ttcdn-tos.pstatp.com,REJECT
+# DOMAIN,security-lq.snssdk.com,REJECT
+# DOMAIN,vas-lf-x.snssdk.com,REJECT
+# DOMAIN,data.flurry.com,REJECT
+# DOMAIN,open.e.kuaishou.com,REJECT
+# DOMAIN-SUFFIX,adukwai.com,REJECT
+# DOMAIN-SUFFIX,pglstatp.com,REJECT
+# DOMAIN-SUFFIX,wmzfylgdsz.com,REJECT
+
+# ----------------------------------------------------------------------------
+# 第 6 组｜核心功能兜底放行（DIRECT，必须放在所有 REJECT 之后）
+# 覆盖：官网/网页版、阅读与章节 API、目录、书架、登录、进度同步、听书、
+#       封面插图、正片 CDN、H5 离线包、风控、后端调度。
+# 因为模块规则插在主配置最顶部，这一组还会压过主配置里任何针对这些
+# 根域的宽泛拦截规则，起到「防误伤」作用；代价是这些域名被锁定为直连。
+# ----------------------------------------------------------------------------
+DOMAIN-SUFFIX,fanqienovel.com,DIRECT
+DOMAIN-SUFFIX,fqnovel.com,DIRECT
+DOMAIN-SUFFIX,fqnovelpic.com,DIRECT
+DOMAIN-SUFFIX,fqnovelvod.com,DIRECT
+DOMAIN-SUFFIX,qznovelvod.com,DIRECT
+DOMAIN-SUFFIX,byteimg.com,DIRECT
+DOMAIN-SUFFIX,douyinpic.com,DIRECT
+DOMAIN-SUFFIX,pstatp.com,DIRECT
+DOMAIN-SUFFIX,bytegecko.com,DIRECT
+DOMAIN-SUFFIX,bytefcdn.com,DIRECT
+DOMAIN-SUFFIX,volces.com,DIRECT
+DOMAIN-SUFFIX,volcgslb.com,DIRECT
+DOMAIN-SUFFIX,bytedance.com,DIRECT
+DOMAIN-SUFFIX,snssdk.com,DIRECT
+DOMAIN-SUFFIX,zijieapi.com,DIRECT
+DOMAIN-SUFFIX,toutiao.com,DIRECT
+
+# ----------------------------------------------------------------------------
+# 第 7 组｜按 App 版本 / 抓包结果新增（模板，默认全部关闭）
+# 命名规律速查：
+#   ads{数字}-normal-*          广告接口        建议拦
+#   tnc{数字}-*                 广告位调度      建议拦
+#   -ad-sign / -reading-ad      广告签名/视频    建议拦
+#   pangolin / pangle           穿山甲 SDK      建议拦
+#   sinf / -novel-sign / -reading-video / is.snssdk   正片或风控   不拦
+#   pic / img / photo / vod / cdn / api / aweme        高危，先确认
+# 新增前确认：该主机只在「广告出现的时间窗」被查询，翻章/正片播放时查不到。
+# ----------------------------------------------------------------------------
+# DOMAIN,ads7-normal-lf.zijieapi.com,REJECT
+# DOMAIN,vXX-reading-ad.qznovelvod.com,REJECT
+# DOMAIN,minigame3-normal-lf.zijieapi.com,REJECT
+# polaris3-normal-lq 来自旧版 zqzess 模块（当年作者自己也注释未启用），
+# 是否仍为广告配置域需按抓包确认后再启用。
+# DOMAIN,polaris3-normal-lq.zijieapi.com,REJECT
+
+
+# ============================================================================
+# 可选进阶｜路径级拦截（[URL Rewrite] + [MITM]），默认整块关闭
+# ----------------------------------------------------------------------------
+# 取消下面整块注释后，可拦截「与核心 API 同域名、仅路径不同」的广告接口。
+#
+# [启用 MITM 的完整步骤]（本模块只负责第 4 步）
+#  1. 生成 CA：Surge iOS 在「配置编辑器 → HTTPS 解密 / 证书生成器」，
+#     Surge Mac 在 Dashboard 的证书生成器。生成后保存在主配置的
+#     [MITM] ca-p12 / ca-passphrase 里 —— 模块无法代设 CA 证书。
+#  2. 安装并信任：iOS 安装描述文件后，还要到「设置 → 通用 → 关于本机
+#     → 证书信任设置」对该根证书开启完全信任；Mac 在钥匙串里设为信任。
+#     iOS 系统大版本升级后这一步经常失效，表现为 MITM 突然不工作，
+#     这正是旧模块「以前能屏蔽、现在不行」的常见原因之一。
+#  3. 打开 Surge 的 HTTPS 解密主开关。[MITM] 段没有 enable 键，
+#     主开关在 UI 上，且必须先配好 CA 才能打开。
+#  4. 在下面 [MITM] 用 hostname = %APPEND% 追加要解密的主机名，
+#     并取消 [URL Rewrite] 里对应正则的注释。
+#
+# [使用前必读]
+#  1. URL Rewrite 只对 HTTP 引擎处理的请求生效；HTTPS 必须先对该主机名
+#     开启 MITM 并信任 Surge CA，否则规则完全不生效。
+#  2. 官方手册明确：证书绑定的 App 会拒绝 Surge 签发的证书，开启解密会
+#     直接断开连接（Surge 日志会提示 certificate pinning）。所以不要对
+#     fqnovel.com / snssdk.com / fqnovelvod.com 整域开解密，更不要写
+#     hostname = *，否则阅读、登录、同步会一起失效。
+#  3. 已被本模块 REJECT 的域名不需要解密：连接在握手前就被拒绝，
+#     根本到不了 MITM。只有「广告藏在未被拦截的核心 API 域名里」时，
+#     才需要把那个具体主机名填进 hostname，并接受功能可能失效的风险。
+#  4. Surge 官方 URL Rewrite 的拒绝类型只有 reject（正则 + _ + reject）。
+#     reject-200 / reject-img / reject-dict / reject-array 是 Loon、Egern
+#     等工具的语法，Surge 不识别，写进来不会生效。
+#     若需「返回空 JSON 让 App 认为无广告」，要改用 [Script] 的 request
+#     钩子配合 $done({response: ...})，同样依赖 MITM。
+#  5. 模块中的 [MITM] 只支持 hostname 等少数键；用 %APPEND% 追加，
+#     不要用 hostname = ... 覆盖主配置。hostname 支持 * / ? 通配符，
+#     用 - 前缀排除；裸域名只匹配 443 端口。
+#  6. 下方正则只是语法占位：旧模块那套 ad-app-package /
+#     web.business.image / get_ads 路径早已改版，直接启用基本不会命中。
+#     开 MITM 后先看 Surge 日志里的真实 URL，再替换成自己的正则。
+# ----------------------------------------------------------------------------
+# [URL Rewrite]
+# 语法：^正则 _ reject
+# 章节内 / 章末广告素材的路径型模板（沿用旧版思路，路径均已改版，
+# 必须先用 Surge 日志核对真实 URL 再启用，否则不会命中）：
+# ^https?://.+\.byteimg\.com/(ad-app-package|web\.business\.image)/.+ _ reject
+# ^https?://.+\.(pstatp|pglstatp-toutiao)\.com/(obj|img)/(ad|ad-app-package)/.+ _ reject
+# ^https?://.+\.pstatp\.com/obj/mosaic-legacy/.+\?from=ad _ reject
+# ^https?://gurd\.snssdk\.com/src/server/v3/package _ reject
+# 若广告藏在章节内容接口里（同域名不同路径），按抓包结果另加一条
+# 指向该接口真实路径的正则，并把该主机名加入下方 hostname。
+#
+# [MITM]
+# 用 %APPEND% 追加抓包确认的素材 CDN 主机名。下面这条仅作格式示例，
+# 它会解密该域全部图片（性能开销 + 潜在白屏），务必先单机验证封面正常：
+# hostname = %APPEND% *.pstatp.com
+# ============================================================================
