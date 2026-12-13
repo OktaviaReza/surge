@@ -1,0 +1,944 @@
+# Generated locally by 塔台 for FlClash
+# Rules: Self-Configuration (https://raw.githubusercontent.com/ClashConnectRules/Self-Configuration/main/Clash.yaml)
+# Subscription URLs are embedded for client-side updates.
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: warning
+ipv6: true
+
+dns:
+  enable: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - "*.lan"
+    - "+.local"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+  default-nameserver:
+    - 114.114.114.114
+    - 223.5.5.5
+    - 119.29.29.29
+  proxy-server-nameserver:
+    - tls://223.5.5.5:853
+    - tls://223.6.6.6:853
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  nameserver:
+    - "https://8.8.8.8/dns-query#♻️ 自动选择&ecs=114.114.114.0/24&ecs-override=true"
+  direct-nameserver:
+    - tls://223.5.5.5:853
+    - tls://223.6.6.6:853
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+
+proxies:
+
+  []
+
+proxy-providers:
+  tower-subscription-1:
+    type: http
+    url: "https://dasho.pqjc.site/api/v1/pq/cd8ccf80214b5dc5db936da8d90b3e33"
+    path: ./providers/tower-subscription-1.yaml
+    interval: 86400
+    health-check:
+      enable: true
+      url: http://www.gstatic.com/generate_204
+      interval: 600
+  tower-subscription-2:
+    type: http
+    url: "https://sub1.sntp.me/baseStr?token=a490fbd49d7d61b14e98ba7954a3e167&sign=588e49664037684eda4b7b2658ccb312&ts=1786241982&nonce=73e26652e791323543db11a0a962e68f&v=v2&timestamp=6668"
+    path: ./providers/tower-subscription-2.yaml
+    interval: 86400
+    health-check:
+      enable: true
+      url: http://www.gstatic.com/generate_204
+      interval: 600
+  tower-subscription-3:
+    type: http
+    url: "https://7777699.xyz/api/v1/owo?OwO=b9f534a7161d01583efbac51bf2df0ee"
+    path: ./providers/tower-subscription-3.yaml
+    interval: 86400
+    health-check:
+      enable: true
+      url: http://www.gstatic.com/generate_204
+      interval: 600
+  tower-subscription-4:
+    type: http
+    url: "https://xn--9kqs1lo79d.cc/api/v1/chuixue?token=2c12f404a2f0749bbf89ee562b39638b"
+    path: ./providers/tower-subscription-4.yaml
+    interval: 86400
+    health-check:
+      enable: true
+      url: http://www.gstatic.com/generate_204
+      interval: 600
+
+proxy-groups:
+  - name: "🚀 节点选择"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "♻️ 自动选择"
+      - "🚀 手动切换"
+      - "🇭🇰 Hong Kong"
+      - "🇯🇵 Japan"
+      - "🇺🇸 United States"
+      - "🇸🇬 Singapore"
+      - "🇹🇼 Taiwan"
+      - "🇰🇷 Korea"
+      - "🇬🇧 United Kingdom"
+      - "🇩🇪 Germany"
+      - "🇫🇷 France"
+      - "🌍 Other Regions"
+    icon: "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Rocket/3D/rocket_3d.png"
+  - name: "🚀 手动切换"
+    type: select
+    proxies:
+      - "DIRECT"
+    use:
+      - "tower-subscription-1"
+      - "tower-subscription-2"
+      - "tower-subscription-3"
+      - "tower-subscription-4"
+    icon: "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Rocket/3D/rocket_3d.png"
+  - name: "♻️ 自动选择"
+    type: url-test
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 50
+    use:
+      - "tower-subscription-1"
+      - "tower-subscription-2"
+      - "tower-subscription-3"
+      - "tower-subscription-4"
+    icon: "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Recycling%20symbol/3D/recycling_symbol_3d.png"
+  - name: "🇭🇰 Hong Kong"
+    type: select
+    use:
+      - "tower-subscription-1"
+      - "tower-subscription-2"
+      - "tower-subscription-3"
+      - "tower-subscription-4"
+    filter: "(?:(?i)港|HK|Hong Kong)"
+    icon: "https://cdn.jsdelivr.net/gh/pengchujin/tower@425b0a7acce67b19f442d01a0722c2ae4cf8a477/Rulesets/PolicyGroupIcons/ac7e0eb3259eb62aa6100c435607e2fe03896a97/hk.png"
+  - name: "🇯🇵 Japan"
+    type: select
+    use:
+      - "tower-subscription-1"
+      - "tower-subscription-2"
+      - "tower-subscription-3"
+      - "tower-subscription-4"
+    filter: "(?:(?i)日|JP|Japan)"
+    icon: "https://cdn.jsdelivr.net/gh/pengchujin/tower@425b0a7acce67b19f442d01a0722c2ae4cf8a477/Rulesets/PolicyGroupIcons/ac7e0eb3259eb62aa6100c435607e2fe03896a97/jp.png"
+  - name: "🇺🇸 United States"
+    type: select
+    use:
+      - "tower-subscription-1"
+      - "tower-subscription-2"
+      - "tower-subscription-3"
+      - "tower-subscription-4"
+    filter: "(?:(?i)美|US|United States)"
+    icon: "https://cdn.jsdelivr.net/gh/pengchujin/tower@425b0a7acce67b19f442d01a0722c2ae4cf8a477/Rulesets/PolicyGroupIcons/ac7e0eb3259eb62aa6100c435607e2fe03896a97/us.png"
+  - name: "🇸🇬 Singapore"
+    type: select
+    use:
+      - "tower-subscription-1"
+      - "tower-subscription-2"
+      - "tower-subscription-3"
+      - "tower-subscription-4"
+    filter: "(?:(?i)新|SG|Singapore)"
+    icon: "https://cdn.jsdelivr.net/gh/pengchujin/tower@425b0a7acce67b19f442d01a0722c2ae4cf8a477/Rulesets/PolicyGroupIcons/ac7e0eb3259eb62aa6100c435607e2fe03896a97/sg.png"
+  - name: "🇹🇼 Taiwan"
+    type: select
+    use:
+      - "tower-subscription-1"
+      - "tower-subscription-2"
+      - "tower-subscription-3"
+      - "tower-subscription-4"
+    filter: "(?:(?i)台|TW|Taiwan)"
+    icon: "https://cdn.jsdelivr.net/gh/pengchujin/tower@425b0a7acce67b19f442d01a0722c2ae4cf8a477/Rulesets/PolicyGroupIcons/ac7e0eb3259eb62aa6100c435607e2fe03896a97/tw.png"
+  - name: "🇰🇷 Korea"
+    type: select
+    use:
+      - "tower-subscription-1"
+      - "tower-subscription-2"
+      - "tower-subscription-3"
+      - "tower-subscription-4"
+    filter: "(?:(?i)韩|KR|Korea)"
+    icon: "https://cdn.jsdelivr.net/gh/pengchujin/tower@425b0a7acce67b19f442d01a0722c2ae4cf8a477/Rulesets/PolicyGroupIcons/ac7e0eb3259eb62aa6100c435607e2fe03896a97/kr.png"
+  - name: "🇬🇧 United Kingdom"
+    type: select
+    use:
+      - "tower-subscription-1"
+      - "tower-subscription-2"
+      - "tower-subscription-3"
+      - "tower-subscription-4"
+    filter: "(?:(?i)英|UK|United Kingdom)"
+    icon: "https://cdn.jsdelivr.net/gh/pengchujin/tower@425b0a7acce67b19f442d01a0722c2ae4cf8a477/Rulesets/PolicyGroupIcons/ac7e0eb3259eb62aa6100c435607e2fe03896a97/gb.png"
+  - name: "🇩🇪 Germany"
+    type: select
+    use:
+      - "tower-subscription-1"
+      - "tower-subscription-2"
+      - "tower-subscription-3"
+      - "tower-subscription-4"
+    filter: "(?:(?i)德|DE|Germany)"
+    icon: "https://cdn.jsdelivr.net/gh/pengchujin/tower@425b0a7acce67b19f442d01a0722c2ae4cf8a477/Rulesets/PolicyGroupIcons/ac7e0eb3259eb62aa6100c435607e2fe03896a97/de.png"
+  - name: "🇫🇷 France"
+    type: select
+    use:
+      - "tower-subscription-1"
+      - "tower-subscription-2"
+      - "tower-subscription-3"
+      - "tower-subscription-4"
+    filter: "(?:(?i)法|FR|France)"
+    icon: "https://cdn.jsdelivr.net/gh/pengchujin/tower@425b0a7acce67b19f442d01a0722c2ae4cf8a477/Rulesets/PolicyGroupIcons/ac7e0eb3259eb62aa6100c435607e2fe03896a97/fr.png"
+  - name: "🌍 Other Regions"
+    type: select
+    use:
+      - "tower-subscription-1"
+      - "tower-subscription-2"
+      - "tower-subscription-3"
+      - "tower-subscription-4"
+    filter: "(?:^(?!.*((?i)港|HK|Hong Kong|日|JP|Japan|美|US|United States|Balance|新|SG|Singapore|台|TW|Taiwan|韩|KR|Korea|英|UK|United Kingdom|德|DE|Germany|法|FR|France)).*$)"
+    icon: "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Globe%20showing%20europe-africa/3D/globe_showing_europe-africa_3d.png"
+  - name: "🌐 国际流量"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🚀 手动切换"
+      - "🇭🇰 Hong Kong"
+      - "🇯🇵 Japan"
+      - "🇺🇸 United States"
+      - "🇸🇬 Singapore"
+      - "🇹🇼 Taiwan"
+      - "🇰🇷 Korea"
+      - "🇬🇧 United Kingdom"
+      - "🇩🇪 Germany"
+      - "🇫🇷 France"
+      - "🌍 Other Regions"
+    icon: "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Globe%20with%20meridians/3D/globe_with_meridians_3d.png"
+  - name: "🎯 国内流量"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "🚀 节点选择"
+    icon: "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Bullseye/3D/bullseye_3d.png"
+  - name: "🚫 国内广告"
+    type: select
+    proxies:
+      - "REJECT"
+      - "DIRECT"
+      - "🚀 节点选择"
+    icon: "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Prohibited/3D/prohibited_3d.png"
+  - name: "🚫 国外广告"
+    type: select
+    proxies:
+      - "REJECT"
+      - "DIRECT"
+      - "🚀 节点选择"
+    icon: "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Prohibited/3D/prohibited_3d.png"
+  - name: "🤖 AI服务"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🚀 手动切换"
+      - "🇭🇰 Hong Kong"
+      - "🇯🇵 Japan"
+      - "🇺🇸 United States"
+      - "🇸🇬 Singapore"
+      - "🇹🇼 Taiwan"
+      - "🇰🇷 Korea"
+      - "🇬🇧 United Kingdom"
+      - "🇩🇪 Germany"
+      - "🇫🇷 France"
+      - "🌍 Other Regions"
+    icon: "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Robot/3D/robot_3d.png"
+  - name: "📹 YouTube"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🚀 手动切换"
+      - "🇭🇰 Hong Kong"
+      - "🇯🇵 Japan"
+      - "🇺🇸 United States"
+      - "🇸🇬 Singapore"
+      - "🇹🇼 Taiwan"
+      - "🇰🇷 Korea"
+      - "🇬🇧 United Kingdom"
+      - "🇩🇪 Germany"
+      - "🇫🇷 France"
+      - "🌍 Other Regions"
+    icon: "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Video%20camera/3D/video_camera_3d.png"
+  - name: "Ⓜ️ 微软服务"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "🚀 节点选择"
+      - "🚀 手动切换"
+      - "🇭🇰 Hong Kong"
+      - "🇯🇵 Japan"
+      - "🇺🇸 United States"
+      - "🇸🇬 Singapore"
+      - "🇹🇼 Taiwan"
+      - "🇰🇷 Korea"
+      - "🇬🇧 United Kingdom"
+      - "🇩🇪 Germany"
+      - "🇫🇷 France"
+      - "🌍 Other Regions"
+    icon: "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Circled%20m/3D/circled_m_3d.png"
+  - name: "🔍 谷歌服务"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🚀 手动切换"
+      - "🇭🇰 Hong Kong"
+      - "🇯🇵 Japan"
+      - "🇺🇸 United States"
+      - "🇸🇬 Singapore"
+      - "🇹🇼 Taiwan"
+      - "🇰🇷 Korea"
+      - "🇬🇧 United Kingdom"
+      - "🇩🇪 Germany"
+      - "🇫🇷 France"
+      - "🌍 Other Regions"
+    icon: "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Magnifying%20glass%20tilted%20left/3D/magnifying_glass_tilted_left_3d.png"
+  - name: "📧 Google FCM"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🚀 手动切换"
+      - "🇭🇰 Hong Kong"
+      - "🇯🇵 Japan"
+      - "🇺🇸 United States"
+      - "🇸🇬 Singapore"
+      - "🇹🇼 Taiwan"
+      - "🇰🇷 Korea"
+      - "🇬🇧 United Kingdom"
+      - "🇩🇪 Germany"
+      - "🇫🇷 France"
+      - "🌍 Other Regions"
+    icon: "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/E-mail/3D/e-mail_3d.png"
+  - name: "🍎 Apple服务"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "🚀 节点选择"
+      - "🚀 手动切换"
+      - "🇭🇰 Hong Kong"
+      - "🇯🇵 Japan"
+      - "🇺🇸 United States"
+      - "🇸🇬 Singapore"
+      - "🇹🇼 Taiwan"
+      - "🇰🇷 Korea"
+      - "🇬🇧 United Kingdom"
+      - "🇩🇪 Germany"
+      - "🇫🇷 France"
+      - "🌍 Other Regions"
+    icon: "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Red%20apple/3D/red_apple_3d.png"
+  - name: "🌍 国外媒体"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🚀 手动切换"
+      - "🇭🇰 Hong Kong"
+      - "🇯🇵 Japan"
+      - "🇺🇸 United States"
+      - "🇸🇬 Singapore"
+      - "🇹🇼 Taiwan"
+      - "🇰🇷 Korea"
+      - "🇬🇧 United Kingdom"
+      - "🇩🇪 Germany"
+      - "🇫🇷 France"
+      - "🌍 Other Regions"
+      - "DIRECT"
+    use:
+      - "tower-subscription-1"
+      - "tower-subscription-2"
+      - "tower-subscription-3"
+      - "tower-subscription-4"
+    icon: "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Globe%20showing%20europe-africa/3D/globe_showing_europe-africa_3d.png"
+  - name: "✈️ Telegram"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🚀 手动切换"
+      - "🇭🇰 Hong Kong"
+      - "🇯🇵 Japan"
+      - "🇺🇸 United States"
+      - "🇸🇬 Singapore"
+      - "🇹🇼 Taiwan"
+      - "🇰🇷 Korea"
+      - "🇬🇧 United Kingdom"
+      - "🇩🇪 Germany"
+      - "🇫🇷 France"
+      - "🌍 Other Regions"
+    icon: "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Airplane/3D/airplane_3d.png"
+  - name: "Ⓜ️ Microsoft"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🚀 手动切换"
+      - "🇭🇰 Hong Kong"
+      - "🇯🇵 Japan"
+      - "🇺🇸 United States"
+      - "🇸🇬 Singapore"
+      - "🇹🇼 Taiwan"
+      - "🇰🇷 Korea"
+      - "🇬🇧 United Kingdom"
+      - "🇩🇪 Germany"
+      - "🇫🇷 France"
+      - "🌍 Other Regions"
+    icon: "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Circled%20m/3D/circled_m_3d.png"
+  - name: "🫧 WeChat"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "🚀 节点选择"
+      - "🚀 手动切换"
+    icon: "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Bubbles/3D/bubbles_3d.png"
+
+rule-providers:
+  tower-adblock-1:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/AdBlock.yaml"
+    path: ./ruleset/tower-adblock-1.yaml
+    interval: 604800
+  tower-httpdns-2:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/HTTPDNS.yaml"
+    path: ./ruleset/tower-httpdns-2.yaml
+    interval: 604800
+  tower-special-3:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Special.yaml"
+    path: ./ruleset/tower-special-3.yaml
+    interval: 604800
+  tower-ai-suite-4:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/AI%20Suite.yaml"
+    path: ./ruleset/tower-ai-suite-4.yaml
+    interval: 604800
+  tower-netflix-5:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Netflix.yaml"
+    path: ./ruleset/tower-netflix-5.yaml
+    interval: 604800
+  tower-disney-plus-6:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Disney%20Plus.yaml"
+    path: ./ruleset/tower-disney-plus-6.yaml
+    interval: 604800
+  tower-youtube-7:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/YouTube.yaml"
+    path: ./ruleset/tower-youtube-7.yaml
+    interval: 604800
+  tower-max-8:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Max.yaml"
+    path: ./ruleset/tower-max-8.yaml
+    interval: 604800
+  tower-spotify-9:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Spotify.yaml"
+    path: ./ruleset/tower-spotify-9.yaml
+    interval: 604800
+  tower-bilibili-10:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Bilibili.yaml"
+    path: ./ruleset/tower-bilibili-10.yaml
+    interval: 604800
+  tower-iq-11:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/IQ.yaml"
+    path: ./ruleset/tower-iq-11.yaml
+    interval: 604800
+  tower-iqiyi-12:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/IQIYI.yaml"
+    path: ./ruleset/tower-iqiyi-12.yaml
+    interval: 604800
+  tower-letv-13:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Letv.yaml"
+    path: ./ruleset/tower-letv-13.yaml
+    interval: 604800
+  tower-netease-music-14:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Netease%20Music.yaml"
+    path: ./ruleset/tower-netease-music-14.yaml
+    interval: 604800
+  tower-tencent-video-15:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Tencent%20Video.yaml"
+    path: ./ruleset/tower-tencent-video-15.yaml
+    interval: 604800
+  tower-wetv-16:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/WeTV.yaml"
+    path: ./ruleset/tower-wetv-16.yaml
+    interval: 604800
+  tower-youku-17:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Youku.yaml"
+    path: ./ruleset/tower-youku-17.yaml
+    interval: 604800
+  tower-abema-tv-18:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Abema%20TV.yaml"
+    path: ./ruleset/tower-abema-tv-18.yaml
+    interval: 604800
+  tower-bahamut-19:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Bahamut.yaml"
+    path: ./ruleset/tower-bahamut-19.yaml
+    interval: 604800
+  tower-dmm-20:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/DMM.yaml"
+    path: ./ruleset/tower-dmm-20.yaml
+    interval: 604800
+  tower-fox-21:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Fox%2B.yaml"
+    path: ./ruleset/tower-fox-21.yaml
+    interval: 604800
+  tower-hulu-japan-22:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Hulu%20Japan.yaml"
+    path: ./ruleset/tower-hulu-japan-22.yaml
+    interval: 604800
+  tower-japonx-23:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Japonx.yaml"
+    path: ./ruleset/tower-japonx-23.yaml
+    interval: 604800
+  tower-joox-24:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/JOOX.yaml"
+    path: ./ruleset/tower-joox-24.yaml
+    interval: 604800
+  tower-kkbox-25:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/KKBOX.yaml"
+    path: ./ruleset/tower-kkbox-25.yaml
+    interval: 604800
+  tower-kktv-26:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/KKTV.yaml"
+    path: ./ruleset/tower-kktv-26.yaml
+    interval: 604800
+  tower-line-tv-27:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Line%20TV.yaml"
+    path: ./ruleset/tower-line-tv-27.yaml
+    interval: 604800
+  tower-mytv-super-28:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/myTV%20SUPER.yaml"
+    path: ./ruleset/tower-mytv-super-28.yaml
+    interval: 604800
+  tower-niconico-29:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Niconico.yaml"
+    path: ./ruleset/tower-niconico-29.yaml
+    interval: 604800
+  tower-viutv-30:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/ViuTV.yaml"
+    path: ./ruleset/tower-viutv-30.yaml
+    interval: 604800
+  tower-abc-31:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/ABC.yaml"
+    path: ./ruleset/tower-abc-31.yaml
+    interval: 604800
+  tower-amazon-32:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Amazon.yaml"
+    path: ./ruleset/tower-amazon-32.yaml
+    interval: 604800
+  tower-bbc-iplayer-33:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/BBC%20iPlayer.yaml"
+    path: ./ruleset/tower-bbc-iplayer-33.yaml
+    interval: 604800
+  tower-dazn-34:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/DAZN.yaml"
+    path: ./ruleset/tower-dazn-34.yaml
+    interval: 604800
+  tower-discovery-plus-35:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Discovery%20Plus.yaml"
+    path: ./ruleset/tower-discovery-plus-35.yaml
+    interval: 604800
+  tower-encoretvb-36:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/encoreTVB.yaml"
+    path: ./ruleset/tower-encoretvb-36.yaml
+    interval: 604800
+  tower-f1-tv-37:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/F1%20TV.yaml"
+    path: ./ruleset/tower-f1-tv-37.yaml
+    interval: 604800
+  tower-fox-now-38:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Fox%20Now.yaml"
+    path: ./ruleset/tower-fox-now-38.yaml
+    interval: 604800
+  tower-hulu-39:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Hulu.yaml"
+    path: ./ruleset/tower-hulu-39.yaml
+    interval: 604800
+  tower-pandora-40:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Pandora.yaml"
+    path: ./ruleset/tower-pandora-40.yaml
+    interval: 604800
+  tower-pbs-41:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/PBS.yaml"
+    path: ./ruleset/tower-pbs-41.yaml
+    interval: 604800
+  tower-pornhub-42:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Pornhub.yaml"
+    path: ./ruleset/tower-pornhub-42.yaml
+    interval: 604800
+  tower-soundcloud-43:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Soundcloud.yaml"
+    path: ./ruleset/tower-soundcloud-43.yaml
+    interval: 604800
+  tower-telegram-44:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Telegram.yaml"
+    path: ./ruleset/tower-telegram-44.yaml
+    interval: 604800
+  tower-crypto-45:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Crypto.yaml"
+    path: ./ruleset/tower-crypto-45.yaml
+    interval: 604800
+  tower-discord-46:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Discord.yaml"
+    path: ./ruleset/tower-discord-46.yaml
+    interval: 604800
+  tower-google-fcm-47:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Google%20FCM.yaml"
+    path: ./ruleset/tower-google-fcm-47.yaml
+    interval: 604800
+  tower-google-48:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Google/Google.yaml"
+    path: ./ruleset/tower-google-48.yaml
+    interval: 604800
+  tower-googledrive-49:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/GoogleDrive/GoogleDrive.yaml"
+    path: ./ruleset/tower-googledrive-49.yaml
+    interval: 604800
+  tower-youtubemusic-50:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/YouTubeMusic/YouTubeMusic.yaml"
+    path: ./ruleset/tower-youtubemusic-50.yaml
+    interval: 604800
+  tower-googlesearch-51:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/GoogleSearch/GoogleSearch.yaml"
+    path: ./ruleset/tower-googlesearch-51.yaml
+    interval: 604800
+  tower-microsoft-52:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Microsoft.yaml"
+    path: ./ruleset/tower-microsoft-52.yaml
+    interval: 604800
+  tower-paypal-53:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/PayPal.yaml"
+    path: ./ruleset/tower-paypal-53.yaml
+    interval: 604800
+  tower-scholar-54:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Scholar.yaml"
+    path: ./ruleset/tower-scholar-54.yaml
+    interval: 604800
+  tower-speedtest-55:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Speedtest.yaml"
+    path: ./ruleset/tower-speedtest-55.yaml
+    interval: 604800
+  tower-steam-56:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Steam.yaml"
+    path: ./ruleset/tower-steam-56.yaml
+    interval: 604800
+  tower-tiktok-57:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/TikTok.yaml"
+    path: ./ruleset/tower-tiktok-57.yaml
+    interval: 604800
+  tower-apple-music-58:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Apple%20Music.yaml"
+    path: ./ruleset/tower-apple-music-58.yaml
+    interval: 604800
+  tower-apple-news-59:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Apple%20News.yaml"
+    path: ./ruleset/tower-apple-news-59.yaml
+    interval: 604800
+  tower-apple-tv-60:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Media/Apple%20TV.yaml"
+    path: ./ruleset/tower-apple-tv-60.yaml
+    interval: 604800
+  tower-apple-61:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Apple.yaml"
+    path: ./ruleset/tower-apple-61.yaml
+    interval: 604800
+  tower-mihoyo-62:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/miHoYo.yaml"
+    path: ./ruleset/tower-mihoyo-62.yaml
+    interval: 604800
+  tower-proxy-63:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Proxy.yaml"
+    path: ./ruleset/tower-proxy-63.yaml
+    interval: 604800
+  tower-domestic-64:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Domestic.yaml"
+    path: ./ruleset/tower-domestic-64.yaml
+    interval: 604800
+  tower-domestic-ips-65:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/Domestic%20IPs.yaml"
+    path: ./ruleset/tower-domestic-ips-65.yaml
+    interval: 604800
+  tower-lan-66:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://testingcf.jsdelivr.net/gh/dler-io/Rules@main/Clash/Provider/LAN.yaml"
+    path: ./ruleset/tower-lan-66.yaml
+    interval: 604800
+
+rules:
+  - RULE-SET,tower-adblock-1,🚫 国外广告
+  - RULE-SET,tower-httpdns-2,🚫 国外广告
+  - RULE-SET,tower-special-3,DIRECT
+  - RULE-SET,tower-ai-suite-4,🤖 AI服务
+  - RULE-SET,tower-netflix-5,🌍 国外媒体
+  - RULE-SET,tower-disney-plus-6,🌍 国外媒体
+  - RULE-SET,tower-youtube-7,📹 YouTube
+  - RULE-SET,tower-max-8,🌍 国外媒体
+  - RULE-SET,tower-spotify-9,🌍 国外媒体
+  - RULE-SET,tower-bilibili-10,🎯 国内流量
+  - RULE-SET,tower-iq-11,🎯 国内流量
+  - RULE-SET,tower-iqiyi-12,🎯 国内流量
+  - RULE-SET,tower-letv-13,🎯 国内流量
+  - RULE-SET,tower-netease-music-14,🎯 国内流量
+  - RULE-SET,tower-tencent-video-15,🎯 国内流量
+  - RULE-SET,tower-wetv-16,🎯 国内流量
+  - RULE-SET,tower-youku-17,🎯 国内流量
+  - RULE-SET,tower-abema-tv-18,🌍 国外媒体
+  - RULE-SET,tower-bahamut-19,🌍 国外媒体
+  - RULE-SET,tower-dmm-20,🌍 国外媒体
+  - RULE-SET,tower-fox-21,🌍 国外媒体
+  - RULE-SET,tower-hulu-japan-22,🌍 国外媒体
+  - RULE-SET,tower-japonx-23,🌍 国外媒体
+  - RULE-SET,tower-joox-24,🌍 国外媒体
+  - RULE-SET,tower-kkbox-25,🌍 国外媒体
+  - RULE-SET,tower-kktv-26,🌍 国外媒体
+  - RULE-SET,tower-line-tv-27,🌍 国外媒体
+  - RULE-SET,tower-mytv-super-28,🌍 国外媒体
+  - RULE-SET,tower-niconico-29,🌍 国外媒体
+  - RULE-SET,tower-viutv-30,🌍 国外媒体
+  - RULE-SET,tower-abc-31,🌍 国外媒体
+  - RULE-SET,tower-amazon-32,🌍 国外媒体
+  - RULE-SET,tower-bbc-iplayer-33,🌍 国外媒体
+  - RULE-SET,tower-dazn-34,🌍 国外媒体
+  - RULE-SET,tower-discovery-plus-35,🌍 国外媒体
+  - RULE-SET,tower-encoretvb-36,🌍 国外媒体
+  - RULE-SET,tower-f1-tv-37,🌍 国外媒体
+  - RULE-SET,tower-fox-now-38,🌍 国外媒体
+  - RULE-SET,tower-hulu-39,🌍 国外媒体
+  - RULE-SET,tower-pandora-40,🌍 国外媒体
+  - RULE-SET,tower-pbs-41,🌍 国外媒体
+  - RULE-SET,tower-pornhub-42,🌍 国外媒体
+  - RULE-SET,tower-soundcloud-43,🌍 国外媒体
+  - RULE-SET,tower-telegram-44,✈️ Telegram
+  - RULE-SET,tower-crypto-45,🌐 国际流量
+  - RULE-SET,tower-discord-46,🌐 国际流量
+  - RULE-SET,tower-google-fcm-47,📧 Google FCM
+  - RULE-SET,tower-google-48,🔍 谷歌服务
+  - RULE-SET,tower-googledrive-49,🔍 谷歌服务
+  - RULE-SET,tower-youtubemusic-50,📹 YouTube
+  - RULE-SET,tower-googlesearch-51,🔍 谷歌服务
+  - RULE-SET,tower-microsoft-52,Ⓜ️ Microsoft
+  - RULE-SET,tower-paypal-53,🌐 国际流量
+  - RULE-SET,tower-scholar-54,🔍 谷歌服务
+  - RULE-SET,tower-speedtest-55,🌐 国际流量
+  - RULE-SET,tower-steam-56,🌐 国际流量
+  - RULE-SET,tower-tiktok-57,🌐 国际流量
+  - RULE-SET,tower-apple-music-58,🍎 Apple服务
+  - RULE-SET,tower-apple-news-59,🍎 Apple服务
+  - RULE-SET,tower-apple-tv-60,🍎 Apple服务
+  - RULE-SET,tower-apple-61,🍎 Apple服务
+  - RULE-SET,tower-mihoyo-62,🎯 国内流量
+  - RULE-SET,tower-proxy-63,🌐 国际流量
+  - RULE-SET,tower-domestic-64,🎯 国内流量
+  - RULE-SET,tower-domestic-ips-65,🎯 国内流量
+  - RULE-SET,tower-lan-66,DIRECT
+  - GEOIP,CN,🎯 国内流量
+  - MATCH,🌐 国际流量
