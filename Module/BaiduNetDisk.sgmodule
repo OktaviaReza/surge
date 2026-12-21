@@ -1,0 +1,31 @@
+#!name=百度网盘去广告
+#!desc=移除开屏、首页卡片、回忆、灵感、游戏中心、SVIP横幅、任务与活动推广。2026-12-21 按实测接口编写，参考 ForestofTime/Surge 与原模块。
+#!category=去广告
+#!author=小满
+#!version=v2
+
+[Map Local]
+# 配置与活动推广
+(?i)^https:\/\/pan\.baidu\.com\/api\/getconfig\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pan\.baidu\.com\/api\/getsyscfg\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pan\.baidu\.com\/api\/taskscore\/tasklist\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pan\.baidu\.com\/act\/api\/activityentry\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pan\.baidu\.com\/rest\/\d\.\d\/pcs\/adv\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pan\.baidu\.com\/api\/plugin\/get\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pan\.baidu\.com\/recommend\/query\/list\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pan\.baidu\.com\/recommend\/shortseries\/list\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pan\.baidu\.com\/feed\/hotlist\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pan\.baidu\.com\/feed\/cardinfos\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+# 我的页：SVIP 横幅与游戏中心（2026-12-21 实测）
+(?i)^https:\/\/pan\.baidu\.com\/rest\/\d\.\d\/membership\/proxy\/guide\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pan\.baidu\.com\/membership\/(?:proxy\/)?guide\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pan\.baidu\.com\/act\/v\d+\/(?:bchannel|welfare)\/list\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pan\.baidu\.com\/act\/v\d+\/ipcultivate\/noticelist\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+# 首页：灵感卡片（2026-12-21 实测）
+(?i)^https:\/\/pan\.baidu\.com\/aisearch\/kukuai\/inspirationcards\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[URL Rewrite]
+^https:\/\/pan\.baidu\.com\/rest\/2\.0\/membership\/user\?method=gamecenter reject-dict
+
+[MITM]
+hostname = %APPEND% pan.baidu.com
