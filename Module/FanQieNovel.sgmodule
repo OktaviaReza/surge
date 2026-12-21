@@ -5,7 +5,7 @@
 #  Fanqie Novel / 番茄小说 —— Surge 保守去广告模块
 #  适用：Surge iOS / macOS（模块不限平台；Mac 网关模式下对手机流量同样生效）
 #  基线：社区 2026-10 DNS 日志实测清单 + 穿山甲/广点通等公开广告 SDK 域名
-#  版本：v1.2  2026-12-21（实测补漏：-reading-ad 关键词全覆盖新 CDN 批次；新增阅读页电商广告 ecombdimg/ecombdapi）
+#  版本：v1.3  2026-12-21（收窄电商广告拦截：ecombdapi 整域误伤抖音商城，改只拦番茄实测的两个主机）
 # ----------------------------------------------------------------------------
 #  [工作原理]
 #  Surge 模块是主配置的补丁：本模块 [Rule] 中的每一行都会插到主配置规则
@@ -250,7 +250,8 @@ DOMAIN,sf3-ttcdn-tos.pstatp.com,REJECT
 DOMAIN-KEYWORD,-reading-ad.,REJECT,extended-matching
 DOMAIN-KEYWORD,-aio.ecombdimg.com,REJECT,extended-matching
 DOMAIN-KEYWORD,-item.ecombdimg.com,REJECT,extended-matching
-DOMAIN-SUFFIX,ecombdapi.com,REJECT,extended-matching
+DOMAIN,ecom3-normal-lf.ecombdapi.com,REJECT,extended-matching
+DOMAIN,ecset3-core-gl2.ecombdapi.com,REJECT,extended-matching
 
 # 第 6 组｜核心功能兜底放行（DIRECT，必须放在所有 REJECT 之后）
 # 覆盖：官网/网页版、阅读与章节 API、目录、书架、登录、进度同步、听书、
