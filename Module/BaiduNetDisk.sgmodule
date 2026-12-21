@@ -2,7 +2,7 @@
 #!desc=移除开屏、首页卡片、回忆、灵感、游戏中心、SVIP横幅、任务与活动推广。2026-12-21 按实测接口编写，参考 ForestofTime/Surge 与原模块。
 #!category=去广告
 #!author=小满
-#!version=v2.2-diag
+#!version=v3
 
 [Map Local]
 # 配置与活动推广
@@ -26,7 +26,7 @@
 ^https:\/\/pan\.baidu\.com\/rest\/2\.0\/membership\/user\?method=gamecenter reject-dict
 
 [Script]
-百度网盘诊断 = type=http-response, pattern=^https:\/\/pan\.baidu\.com\/, script-path=https://raw.githubusercontent.com/OktaviaReza/surge/master/JS/BaiduDiag.js, requires-body=true, max-size=2097152, timeout=10
+百度网盘清理 = type=http-response, pattern=^https:\/\/pan\.baidu\.com\/(?:api\/getconfig|api\/getsyscfg|rest\/2\.0\/membership\/user|recent\/listv2|aisearch\/kukuai\/inspirationcards|act\/v2\/gamecenter\/recommend|rest\/2\.0\/membership\/coupon)(?:\?|$), script-path=https://raw.githubusercontent.com/OktaviaReza/surge/master/JS/BaiduClean.js, requires-body=true, max-size=2097152, timeout=10
 
 [MITM]
 hostname = %APPEND% pan.baidu.com
